@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 
+from sup7 import __version__
 from sup7.config import load_config
 from sup7.runner import SupervisorRunner
 
@@ -120,6 +121,7 @@ def main() -> None:
         help="config file path (default: sup7.yaml)",
     )
     parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("--version", action="version", version=f"sup7 {__version__}")
 
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("start", help="start the supervisor poll loop")
