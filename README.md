@@ -18,13 +18,12 @@ Documentation: [docs.flux7.art/sup7](https://docs.flux7.art/sup7/), including [J
 
 ## Install
 
-Not on PyPI yet: install from GitHub.
-
 ```bash
-pip install git+https://github.com/KTCrisis/flux7-supervisor
+uv tool install flux7-supervisor          # or: pipx install flux7-supervisor
+pip install flux7-supervisor              # inside an environment of your own
 
 # With Anthropic provider
-pip install "flux7-supervisor[anthropic] @ git+https://github.com/KTCrisis/flux7-supervisor"
+uv tool install "flux7-supervisor[anthropic]"
 ```
 
 This installs the `sup7` command.
