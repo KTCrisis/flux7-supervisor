@@ -275,7 +275,7 @@ A summary puts dangers approved first (labelled escalate or deny, approved: must
 "tool equals filesystem.read_file"         # exact match
 "tool contains read"                       # substring: also matches gmail_mark_as_read, avoid for approvals
 "tool starts_with gmail"                   # prefix
-"params.path starts_with project_dir"      # inside one of project_dirs, path normalised ("..", "~")
+"params.path starts_with project_dir"      # inside one of project_dirs, path resolved ("..", "~", symbolic links)
 "injection_risk == true"                   # boolean field
 ```
 

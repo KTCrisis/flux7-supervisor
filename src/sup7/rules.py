@@ -27,17 +27,23 @@ def _resolve_path(obj: Any, path: str) -> Any:
 
 
 def in_project(path: str, project_dirs: list[str]) -> bool:
-    """The path is one of the project dirs or inside one, after normalisation.
+    """The path is one of the project dirs or inside one, once resolved.
 
     A raw prefix test let "/p/flux7-mesh/../.bashrc" and "/p/flux7-mesh-backup/x"
-    pass for "/p/flux7-mesh": the path is normalised (".." resolved, "~"
-    expanded) and must continue with a separator. A relative path never matches.
+    pass for "/p/flux7-mesh": the path is resolved ("~", "..") and must continue
+    with a separator. Symbolic links are followed on both sides, so a link that
+    leaves the project is judged by where it leads; the part of a path that does
+    not exist yet is kept as written. A relative path never matches.
+
+    Links are read on this machine, at the time of the decision: a mesh on
+    another host, or a link changed before the call runs, is not covered.
     """
-    p = os.path.normpath(os.path.expanduser(path))
-    if not os.path.isabs(p):
+    path = os.path.expanduser(path)
+    if not os.path.isabs(path):
         return False
+    p = os.path.realpath(path)
     for d in project_dirs:
-        root = os.path.normpath(os.path.expanduser(d))
+        root = os.path.realpath(os.path.expanduser(d))
         if p == root or p.startswith(root.rstrip(os.sep) + os.sep):
             return True
     return False

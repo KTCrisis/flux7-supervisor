@@ -82,6 +82,30 @@ class TestHardening:
         pred = parse_condition("params.path starts_with project_dir")
         assert pred(_ctx(params={"path": path}), ["/home/fluxart/flux7-mesh/"]) is ok
 
+    def test_project_dir_follows_symlinks(self, tmp_path):
+        project, outside = tmp_path / "project", tmp_path / "outside"
+        project.mkdir()
+        outside.mkdir()
+        (outside / "secret").write_text("x")
+        (project / "file_out").symlink_to(outside / "secret")
+        (project / "dir_out").symlink_to(outside)
+        (project / "src").mkdir()
+        (project / "dir_in").symlink_to(project / "src")
+        (tmp_path / "alias").symlink_to(project)
+        pred = parse_condition("params.path starts_with project_dir")
+
+        def ok(path, root=project):
+            return pred(_ctx(params={"path": str(path)}), [str(root)])
+
+        assert not ok(project / "file_out")
+        assert not ok(project / "dir_out" / "new.txt")  # not created yet
+        assert not ok(project / "dir_out" / ".." / "project2")
+        assert ok(project / "dir_in" / "new.py")
+        assert ok(project / "src" / "not" / "yet.py")
+        # the project itself reached through a link, on either side
+        assert ok(tmp_path / "alias" / "a.py")
+        assert ok(project / "a.py", root=tmp_path / "alias")
+
     def test_in_matches_exact_names_only(self):
         pred = parse_condition("tool in filesystem.read_file, filesystem.list_directory")
         assert pred(_ctx(tool="filesystem.read_file"), [])
